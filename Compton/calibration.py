@@ -31,7 +31,7 @@ SAVE_CALIBRATED = True    # write <name>_calibrated.txt (energy, counts)
 
 output_path='./Grad26/calibration/'
 
-# Each source: label, file, and a list of (centroid_channel, known_energy_keV).
+# Each source: label, file, and a list of (centroid_channel, known_energy_keV, half_width).
 # The values below are EXAMPLES -- replace with your own files and centroids.
 SOURCES = [
     {

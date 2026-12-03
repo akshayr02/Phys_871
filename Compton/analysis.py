@@ -13,7 +13,6 @@ Main file to perform the analysis
 Usage:
     python3 analysis.py
 """
-from fit_peak_coarse import fit_peak_coarse
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
@@ -289,19 +288,21 @@ def main():
         ch, counts = load_spectrum(subtracted_file)
 
         # load no target file
-        subtracted_nt_file = "Grad26/cs137_subtracted/cs137_subtracted_angle_" + str(angle) + "_no_target.txt"
-        print(f"Loading " + subtracted_nt_file)
-        ch_nt, counts_nt = load_spectrum(subtracted_nt_file)
+        # subtracted_nt_file = "Grad26/cs137_subtracted/cs137_subtracted_angle_" + str(angle) + "_no_target.txt"
+        # print(f"Loading " + subtracted_nt_file)
+        # ch_nt, counts_nt = load_spectrum(subtracted_nt_file)
+
+        # for val in ch_nt:
+        #             energies_nt.append(calib(val))
+        # energies_nt = np.array(energies_nt, dtype=float)
 
         # convert to energies
         energies, energies_nt = [], []
         for val in ch:
             energies.append(calib(val))
-        for val in ch_nt:
-            energies_nt.append(calib(val))
+        
 
         energies = np.array(energies, dtype=float)
-        energies_nt = np.array(energies_nt, dtype=float)
         err = np.nan
 
         # perform the gaussian fitting to find the peak energy
@@ -349,6 +350,7 @@ def main():
         mean, err, popt, yield_exact, yield_err = r["mu"], r["mu_err"], r["popt"], r["yield"], r["yield_err"]
         print("angle: ", str(angle))
         print("centroid (keV): ", str(mean))
+        print("centroid (ch): ", str(energy_to_channel(mean)))
         print("E guess: ", str(E_guess))
         # print("fwhm: ", fwhm)
 
@@ -378,6 +380,11 @@ def main():
         hw = 2.0 * fwhm_exp                          # the half-width the fit used (hw_factor = 2.0)
         view = np.abs(energies - E_guess) <= 1.3 * hw
         # x, y = energies[view], counts[view]
+
+        if angle == 20:
+            energies = energies[10:]
+            counts = counts[10:]
+
         x, y = energies, counts
 
         fig, ax1 = plt.subplots()
@@ -433,6 +440,14 @@ def main():
         ax.step(x, y, color='C7', alpha=0.7, linewidth=2, label='background subtracted')
         ax.plot(x_fit, y_fit, color='C3', label='fit')
         ax.set_title(f'Angle = {a} deg', fontsize=9)
+        for ax in axs.flat:
+            ax.set(xlabel='Energy (keV)', ylabel='Counts')
+            ax.label_outer()
+            ax.grid(True, alpha=0.3)
+        for ax1 in axs1.flat:
+            ax1.set(xlabel='Energy (keV)', ylabel='Counts')
+            ax1.label_outer()
+            ax1.grid(True, alpha=0.3)
     
     fig.tight_layout()
     fig.savefig("plots/cs137_data_runs/cs137_subtracted_counts_w_fitting.pdf", format="pdf", bbox_inches="tight")
@@ -447,7 +462,7 @@ def main():
     fig, ax1 = plt.subplots()
     ax1.scatter(x, peak_energies, marker='o', label='data', zorder=2)
     ax1.errorbar(x, peak_energies, yerr=energy_errs, xerr=angle_err, label='error', fmt='none', color='C7', zorder=1)
-    ax1.set_xlabel('Angle (deg)')
+    ax1.set_xlabel('Scattered angle (deg)')
     ax1.set_ylabel('Energy (keV)')
     ax1.grid(alpha=0.3)
     ax1.set_title('Cs-137 Energy over Angle')
@@ -563,8 +578,8 @@ def main():
     plt.plot(x, kn_cross_sections, label='Klein-Nishina', color='C2')
     plt.errorbar(x[1:], cross_sections[1:], yerr=cross_sections_err[1:], xerr=angle_err, label='error', fmt='none', color='C7', zorder=1)
     plt.title("Cross section over angle")
-    plt.xlabel("Scattering angle (deg)")
-    plt.ylabel(r'$d\sigma/d\Omega (10^{-27} (\mathrm{cm}^2/\mathrm{sr})$')
+    plt.xlabel("Scattered angle (deg)")
+    plt.ylabel(r'$d\sigma/d\Omega \; (10^{-27} \mathrm{cm}^2/\mathrm{sr})$')
     plt.legend()
     fig.savefig("plots/cross_section_over_angle.pdf", format="pdf", bbox_inches="tight")
 
